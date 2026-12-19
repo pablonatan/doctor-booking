@@ -1,11 +1,35 @@
 @Booking.Api_HostAddress = http://localhost:5238
 
-GET {{Booking.Api_HostAddress}}/openapi/v1.json
-Accept: application/json
+  GET {{Booking.Api_HostAddress}}/openapi/v1.json
+  Accept: application/json
 
-###
+  ###
 
-GET {{Booking.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+  GET {{Booking.Api_HostAddress}}/api/v1/specialties
+  Accept: application/json
 
-###
+  ###
+
+  GET {{Booking.Api_HostAddress}}/api/v1/specialties/3
+  Accept: application/json
+
+  ###
+
+  # 404 in the Problem Details format
+  GET {{Booking.Api_HostAddress}}/api/v1/specialties/99
+  Accept: application/json
+
+  ###
+
+  GET {{Booking.Api_HostAddress}}/api/v1/cities?search=camp
+  Accept: application/json
+
+  ###
+
+  # 400: search needs at least 2 letters
+  GET {{Booking.Api_HostAddress}}/api/v1/cities?search=c
+  Accept: application/json
+
+  ###
+
+  GET {{Booking.Api_HostAddress}}/health

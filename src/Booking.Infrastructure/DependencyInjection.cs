@@ -1,0 +1,25 @@
+using Booking.Domain.Catalog;
+using Booking.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Booking.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Oracle")
+            ?? throw new InvalidOperationException("Connection string 'Oracle' not found.");
+
+        services.AddDbContext<BookingDbContext>(options => options
+            .UseOracle(connectionString)
+            .UseUpperSnakeCaseNamingConvention()
+            .UseSeeding((db, _) => DbSeeder.Seed(db)));
+
+        services.AddScoped<ICatalogRepository, EfCatalogRepository>();
+
+        return services;
+    }
+}

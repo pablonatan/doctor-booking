@@ -33,3 +33,19 @@
   ###
 
   GET {{Booking.Api_HostAddress}}/health
+
+  ###
+
+  GET {{Booking.Api_HostAddress}}/api/v1/doctors?specialtyId=1&cityId=3509502
+Accept: application/json
+
+###
+
+GET {{Booking.Api_HostAddress}}/api/v1/doctors?specialtyId=1&cityId=3509502&page=2&pageSize=2
+Accept: application/json
+
+###
+
+# change the dates to the next weekdays
+GET {{Booking.Api_HostAddress}}/api/v1/doctors/1/slots?from=2026-12-21&to=2026-12-21
+Accept: application/json

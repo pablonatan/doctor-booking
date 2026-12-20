@@ -1,4 +1,5 @@
 using Booking.Domain.Catalog;
+using Booking.Domain.Scheduling;
 using Microsoft.EntityFrameworkCore;
 
 namespace Booking.Infrastructure.Persistence;
@@ -6,6 +7,58 @@ namespace Booking.Infrastructure.Persistence;
 public static class DbSeeder
 {
     public static void Seed(DbContext db)
+    {
+        SeedCatalog(db);
+        SeedSlots(db);
+    }
+
+    static void SeedSlots(DbContext db)
+    {
+        if (db.Set<Slot>().Any())
+            return;   // already seeded
+
+        // Three more cardiologists in Campinas, so the search has something to page
+        var cardiology = db.Set<Specialty>().Single(s => s.Name == "Cardiology");
+        db.AddRange(
+            new Doctor { Name = "Elisa Prado", License = "CRM-SP 100004", SpecialtyId = cardiology.Id, CityId = 3509502, Address = "Rua Barão de Jaguara, 300" },
+            new Doctor { Name = "Fabio Lima", License = "CRM-SP 100005", SpecialtyId = cardiology.Id, CityId = 3509502, Address = "Av. Norte-Sul, 1500" },
+            new Doctor { Name = "Gabriel Rocha", License = "CRM-SP 100006", SpecialtyId = cardiology.Id, CityId = 3509502, Address = "Rua Coronel Quirino, 80", Active = false });
+        db.SaveChanges();
+
+        var doctors = db.Set<Doctor>().Include(d => d.City).ToList();
+        var count = 0;
+
+        foreach (var doctor in doctors.Where(d => d.Name != "Fabio Lima"))   // Fabio has no slots yet
+        {
+            var zone = TimeZoneInfo.FindSystemTimeZoneById(doctor.City.TimeZone);
+            var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTime.UtcNow, zone));
+
+            for (var day = today.AddDays(1); day <= today.AddDays(14); day = day.AddDays(1))
+            {
+                if (day.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+                    continue;
+
+                // 08:00 to 12:00 in the doctor's city, every 30 minutes
+                for (var time = new TimeOnly(8, 0); time < new TimeOnly(12, 0); time = time.AddMinutes(30))
+                {
+                    var startsAt = TimeZoneInfo.ConvertTimeToUtc(day.ToDateTime(time), zone);
+                    count++;
+                    db.Add(new Slot
+                    {
+                        DoctorId = doctor.Id,
+                        StartsAt = startsAt,
+                        EndsAt = startsAt.AddMinutes(30),
+                        Status = count % 3 == 0 ? SlotStatus.Booked : SlotStatus.Available,
+                    });
+                }
+            }
+        }
+
+        db.SaveChanges();
+    }
+
+
+    static void SeedCatalog(DbContext db)
     {
         if (db.Set<Specialty>().Any())
             return;   // already seeded

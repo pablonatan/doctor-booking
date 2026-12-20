@@ -1,4 +1,5 @@
 using Booking.Domain.Catalog;
+using Booking.Domain.Search;
 using Booking.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -19,6 +20,8 @@ public static class DependencyInjection
             .UseSeeding((db, _) => DbSeeder.Seed(db)));
 
         services.AddScoped<ICatalogRepository, EfCatalogRepository>();
+        services.AddScoped<IDoctorSearch, EfDoctorSearch>();
+
 
         return services;
     }

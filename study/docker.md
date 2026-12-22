@@ -10,3 +10,5 @@ docker run -d --name oracle-free \
  -v oracle-data:/opt/oracle/oradata \
  gvenzl/oracle-free
 ´´´
+
+Connect to docker: docker exec -it oracle-free sqlplus booking/BookingPass123@FREEPDB1

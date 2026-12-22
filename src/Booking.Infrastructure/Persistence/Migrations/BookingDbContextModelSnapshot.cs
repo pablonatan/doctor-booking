@@ -16,7 +16,7 @@ partial class BookingDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261219165042_InitialCreate";
+    public override string LastMigrationId => "20261220152420_AddMembersAndAppointments";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -180,6 +180,86 @@ partial class BookingDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("SPECIALTIES");
             });
 
+        modelBuilder.Entity("Booking.Domain.Members.Member", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("NUMBER(10)")
+                    .HasColumnName("ID");
+
+                OraclePropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("NVARCHAR2(200)")
+                    .HasColumnName("EMAIL");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(150)
+                    .HasColumnType("NVARCHAR2(150)")
+                    .HasColumnName("NAME");
+
+                b.Property<int>("PlanId")
+                    .HasColumnType("NUMBER(10)")
+                    .HasColumnName("PLAN_ID");
+
+                b.HasKey("Id")
+                    .HasName("PK_MEMBERS");
+
+                b.HasIndex("Email")
+                    .IsUnique()
+                    .HasDatabaseName("IX_MEMBERS_EMAIL");
+
+                b.HasIndex("PlanId")
+                    .HasDatabaseName("IX_MEMBERS_PLAN_ID");
+
+                b.ToTable("MEMBERS");
+            });
+
+        modelBuilder.Entity("Booking.Domain.Scheduling.Appointment", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("NUMBER(10)")
+                    .HasColumnName("ID");
+
+                OraclePropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<DateTime>("BookedAt")
+                    .HasColumnType("TIMESTAMP(7)")
+                    .HasColumnName("BOOKED_AT");
+
+                b.Property<int>("MemberId")
+                    .HasColumnType("NUMBER(10)")
+                    .HasColumnName("MEMBER_ID");
+
+                b.Property<int>("SlotId")
+                    .HasColumnType("NUMBER(10)")
+                    .HasColumnName("SLOT_ID");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(10)
+                    .HasColumnType("NVARCHAR2(10)")
+                    .HasColumnName("STATUS");
+
+                b.HasKey("Id")
+                    .HasName("PK_APPOINTMENTS");
+
+                b.HasIndex("MemberId")
+                    .HasDatabaseName("IX_APPOINTMENTS_MEMBER_ID");
+
+                b.HasIndex("SlotId")
+                    .HasDatabaseName("IX_APPOINTMENTS_SLOT_ID");
+
+                b.ToTable("APPOINTMENTS", t =>
+                    {
+                        t.HasCheckConstraint("CK_APPOINTMENTS_STATUS", "STATUS IN (''Booked'', ''Canceled'')");
+                    });
+            });
+
         modelBuilder.Entity("Booking.Domain.Scheduling.Slot", b =>
             {
                 var id = b.Property<int>("Id")
@@ -263,6 +343,39 @@ partial class BookingDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Plan");
 
                 b.Navigation("Specialty");
+            });
+
+        modelBuilder.Entity("Booking.Domain.Members.Member", b =>
+            {
+                b.HasOne("Booking.Domain.Catalog.Plan", "Plan")
+                    .WithMany()
+                    .HasForeignKey("PlanId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("FK_MEMBERS_PLANS_PLAN_ID");
+
+                b.Navigation("Plan");
+            });
+
+        modelBuilder.Entity("Booking.Domain.Scheduling.Appointment", b =>
+            {
+                b.HasOne("Booking.Domain.Members.Member", "Member")
+                    .WithMany()
+                    .HasForeignKey("MemberId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("FK_APPOINTMENTS_MEMBERS_MEMBER_ID");
+
+                b.HasOne("Booking.Domain.Scheduling.Slot", "Slot")
+                    .WithMany()
+                    .HasForeignKey("SlotId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired()
+                    .HasConstraintName("FK_APPOINTMENTS_SLOTS_SLOT_ID");
+
+                b.Navigation("Member");
+
+                b.Navigation("Slot");
             });
 
         modelBuilder.Entity("Booking.Domain.Scheduling.Slot", b =>

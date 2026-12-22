@@ -13,16 +13,21 @@ public class DomainExceptionHandler(IProblemDetailsService problemDetails) : IEx
         {
             NotFoundException => StatusCodes.Status404NotFound,
             BusinessRuleException => StatusCodes.Status422UnprocessableEntity,
+            ConflictException => StatusCodes.Status409Conflict,
             _ => 0,
         };
         if (status == 0) return false; // not ours: ASP.NET Core answers 500
+
+        var problem = new ProblemDetails { Status = status, Detail = exception.Message };
+        if (exception is ConflictException conflict)
+            problem.Extensions["code"] = conflict.Code;   // the apps switch on this
 
         http.Response.StatusCode = status;
         return await problemDetails.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = http,
             Exception = exception,
-            ProblemDetails = new ProblemDetails { Status = status, Detail = exception.Message },
+            ProblemDetails = problem,
         });
     }
 }

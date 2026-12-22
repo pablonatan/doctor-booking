@@ -49,3 +49,22 @@ Accept: application/json
 # change the dates to the next weekdays
 GET {{Booking.Api_HostAddress}}/api/v1/doctors/1/slots?from=2026-12-21&to=2026-12-21
 Accept: application/json
+
+
+###
+
+# Book (change the slot id to a free one)
+POST {{Booking.Api_HostAddress}}/api/v1/appointments
+Content-Type: application/json
+X-Member-Id: 1
+
+{ "slotId": 1 }
+
+###
+
+# 422: Marta's plan does not cover dermatology (a slot of doctor 3)
+POST {{Booking.Api_HostAddress}}/api/v1/appointments
+Content-Type: application/json
+X-Member-Id: 1
+
+{ "slotId": 161 }

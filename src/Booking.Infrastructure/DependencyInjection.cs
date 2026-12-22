@@ -4,6 +4,7 @@ using Booking.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Booking.Domain.Scheduling;
 
 namespace Booking.Infrastructure;
 
@@ -21,6 +22,8 @@ public static class DependencyInjection
 
         services.AddScoped<ICatalogRepository, EfCatalogRepository>();
         services.AddScoped<IDoctorSearch, EfDoctorSearch>();
+        services.AddScoped<IBookingService, EfBookingService>();
+
 
 
         return services;

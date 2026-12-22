@@ -1,4 +1,5 @@
 using Booking.Domain.Catalog;
+using Booking.Domain.Members;
 using Booking.Domain.Scheduling;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,6 +11,7 @@ public static class DbSeeder
     {
         SeedCatalog(db);
         SeedSlots(db);
+        SeedMembers(db);
     }
 
     static void SeedSlots(DbContext db)
@@ -57,7 +59,6 @@ public static class DbSeeder
         db.SaveChanges();
     }
 
-
     static void SeedCatalog(DbContext db)
     {
         if (db.Set<Specialty>().Any())
@@ -95,4 +96,18 @@ public static class DbSeeder
 
         db.SaveChanges();
     }
+
+    static void SeedMembers(DbContext db)
+    {
+        if (db.Set<Member>().Any())
+            return;   // already seeded
+
+        var basic = db.Set<Plan>().Single(p => p.Name == "Basic");
+        var complete = db.Set<Plan>().Single(p => p.Name == "Complete");
+        db.AddRange(
+            new Member { Name = "Marta Silva", Email = "marta@example.com", PlanId = basic.Id },
+            new Member { Name = "Paulo Souza", Email = "paulo@example.com", PlanId = complete.Id });
+        db.SaveChanges();
+    }
+
 }

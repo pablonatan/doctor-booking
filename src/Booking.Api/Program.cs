@@ -1,6 +1,7 @@
 using Booking.Api.Errors;
 using Booking.Api.Options;
 using Booking.Infrastructure;
+using Booking.Api.Members;
 
 using Scalar.AspNetCore;
 
@@ -13,6 +14,14 @@ builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 builder.Services.AddHealthChecks();
+
+
+// Who is calling: a header while there is no login (post 20 swaps this for the JWT)
+builder.Services.AddHttpContextAccessor();
+if (builder.Environment.IsDevelopment())
+    builder.Services.AddScoped<ICurrentMember, HeaderCurrentMember>();
+else
+    builder.Services.AddScoped<ICurrentMember, NoCurrentMember>();
 
 
 
